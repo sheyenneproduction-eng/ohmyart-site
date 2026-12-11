@@ -159,8 +159,8 @@
   let seen = false; try { seen = sessionStorage.getItem('ink') === '1'; sessionStorage.setItem('ink', '1'); } catch (_) {}
   if (seen) { box.remove(); return; }
   document.documentElement.classList.add('inking');
-  // 11/12/2026, "too fast, no time to understand": Courbet alone for 0.7 s, slower strokes, the finished name stays 1.8 s (about 4 s in all)
-  const CW = 390, ROWS = 16, START = 700, STEP = 320, STROKE_MS = 560, BANG_AT = START + 3 * STEP + STROKE_MS + 120, HOLD_AFTER = 1800;
+  // 11/12/2026, "too fast, no time to understand": Courbet alone for 0.7 s, slower strokes, the finished name stays 1.3 s (she asked 0.5 s less, same day)
+  const CW = 390, ROWS = 16, START = 700, STEP = 320, STROKE_MS = 560, BANG_AT = START + 3 * STEP + STROKE_MS + 120, HOLD_AFTER = 1300;
   const S = [{ n: 1, from: 1, y: 96, h: 76 }, { n: 2, from: -1, y: 156, h: 84 }, { n: 3, from: 1, y: 210, h: 86 }, { n: 4, from: -1, y: 266, h: 60 }];
   const lag = (s, r) => { const a = Math.sin((r + s * 3.1) * 1.3) * .5 + .5, b = Math.sin(r * 7.7 + s * 11.3) * .5 + .5; return 6 + a * 22 + b * 10; };
   const imgs = [];
