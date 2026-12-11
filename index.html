@@ -47,27 +47,34 @@
   /* the loupe, same as the app (LookCloser, maquette 29b): a round x2.1 zoom on the secret, thin white outline,
      its number on a yellow sticker at the bottom right, the rest of the painting dimmed; it springs open */
   .stage{overflow:hidden}
-  .zoom{position:absolute;z-index:3;pointer-events:none;border-radius:50%;opacity:0;transform:scale(.6)}
-  .zoom .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid #fff;background-repeat:no-repeat;box-shadow:0 0 0 2000px rgba(10,13,26,.55)}
+  .zoom{position:absolute;z-index:4;pointer-events:none;border-radius:50%;opacity:0;transform:scale(.6)}
+  .zoom .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid #fff;background-repeat:no-repeat}
   .zoom b{position:absolute;width:26px;height:26px;border-radius:9px;background:var(--sun);color:#10142a;font-size:12.5px;font-weight:800;display:grid;place-items:center;transform:rotate(-6deg)}
   .zoom.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1) forwards}
   @keyframes pop{from{opacity:0;transform:scale(.6)}40%{opacity:1}to{opacity:1;transform:scale(1)}}
-  .spot.on{background:var(--sun);color:var(--ink);transform:scale(1.15)}
-  .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
-  .nav{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .spot{z-index:3}
+  /* layers: painting, shade (with a hole for the loupe), the numbers still bright, then the loupe on top (11/12/2026) */
+  .shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(10,13,26,.55);opacity:0;transition:opacity .25s}
+  .shade.on{opacity:1}
+  .spot.on{opacity:0;pointer-events:none}
+  .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 20px 0}
+  .nav{flex:none}
+  .nav{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:none}
   .dots{display:flex;justify-content:center;gap:8px}
   .dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(20,26,46,.22);cursor:pointer;box-shadow:none;transition:width .2s}
   .dots button.on{background:var(--ink);width:26px;border-radius:5px}
-  .secret{margin:16px 20px 0;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .secret{margin:16px 20px 0;background:#fff;border-radius:16px;padding:18px 20px}
   .secret:not(.open){padding:14px 20px;background:transparent;box-shadow:none;text-align:center}
   .secret .hint{font-size:15px;color:rgba(20,26,46,.55)}
   .secret h2{font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.2px}
   .secret .body{margin-top:10px;font-size:15px;line-height:1.5;color:rgba(20,26,46,.78)}
   .secret .src{display:inline-block;margin-top:10px;font-size:13px;color:rgba(20,26,46,.5)}
   .secret:not(.open) h2,.secret:not(.open) .body,.secret:not(.open) .src,.secret.open .hint{display:none}
-  .cartel{margin:14px 20px 0 auto;width:max-content;background:#fff;padding:10px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:13px;line-height:1.35;color:rgba(20,26,46,.8)}
-  .cartel b{display:block;font-size:14px;color:var(--ink)}
-  .cartel a{text-decoration:none}
+  .cartel{flex:1;min-width:0;max-width:300px;text-align:center;font-size:13px;line-height:1.35;color:rgba(20,26,46,.65)}
+  .cartel b{display:block;font-size:15px;color:var(--ink)}
+  .cartel span,.cartel a{display:block}
+  .cartel a{text-decoration:none;font-size:12px;color:rgba(20,26,46,.5)}
+  .cartel .dots{margin-top:8px}
 
   .txt{padding:30px 20px 0}
   h1{font-size:33px;line-height:1.08;font-weight:800;letter-spacing:-.6px}
@@ -81,8 +88,8 @@
   button{height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s}
   button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
   button:disabled{opacity:.7;cursor:default}
-  .play{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-size:18px;font-weight:800;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s}
-  .play:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+  .play{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-size:18px;font-weight:800;transition:transform .1s}
+  .play:active{transform:scale(.98)}
   .play svg{color:var(--sun)}
   .ios{margin:14px 0 12px;font-size:14px;text-align:center;color:rgba(20,26,46,.6)}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -104,11 +111,11 @@
   footer a{text-decoration:none}
 
   @media (min-width:900px){
-    .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 470px;gap:0 80px;padding:0 40px}
+    .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 470px;grid-template-rows:auto auto 1fr;gap:0 80px;padding:0 40px}
     .top{grid-column:1/-1;padding:30px 0 10px}
     .art{grid-column:2;grid-row:2/span 2;padding-top:10px}
     .frame{margin:0}
-    .cartel{margin:14px 0 0 auto}
+    .pager{margin:14px 0 0}
     .secret{margin:16px 0 0}
     .txt{grid-column:1;padding:50px 0 0}
     .logo small{font-size:28px}
@@ -117,7 +124,7 @@
     .sub{font-size:18px}
     .signup{max-width:440px}
     .note{text-align:left}
-    .steps{grid-column:1;padding:40px 0 70px}
+    .steps{grid-column:1;align-self:start;padding:40px 0 70px}
     footer .in{padding:22px 40px 30px}
   }
   /* Loading screen "Ink", same as the app (maquette 66a): 4 brush strokes cross the cream, the name appears in the paint, the "!" lights up. */
@@ -193,8 +200,7 @@
         <div class="pic" role="img"></div>
       </div>
     </div>
-    <div class="pager"><button class="nav prev" type="button" aria-label="Previous painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dots" aria-label="Paintings"></div><button class="nav next" type="button" aria-label="Next painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    <div class="cartel"><b></b><span class="who"></span><br><a target="_blank" rel="noopener"></a></div>
+    <div class="pager"><button class="nav prev" type="button" aria-label="Previous painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cartel"><b></b><span class="who"></span><a target="_blank" rel="noopener"></a><div class="dots" aria-label="Paintings"></div></div><button class="nav next" type="button" aria-label="Next painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="secret" aria-live="polite">
       <p class="hint">Tap a yellow circle to reveal a secret.</p>
       <h2></h2><p class="body"></p><a class="src" target="_blank" rel="noopener">Source</a>
@@ -239,6 +245,7 @@
     const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
     W.forEach((w, i) => { const im = new Image(); im.src = w.image; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.title); b.onclick = () => show(i); dots.appendChild(b); });
     let cur = -1;
+    const shade = document.createElement('div'); shade.className = 'shade';
     const zoom = document.createElement('div'); zoom.className = 'zoom'; zoom.innerHTML = '<div class="in"></div><b></b>';
     let at = null; // [work, secret] of the open loupe
     const place = () => {
@@ -246,6 +253,8 @@
       const W2 = stage.clientWidth, H2 = stage.clientHeight, D = Math.min(190, H2 - 12, W2 * .52), R = D / 2, Z = 2.1;
       const px = d.x * W2, py = d.y * H2, cx = Math.min(W2 - R - 8, Math.max(R + 8, px)), cy = Math.min(H2 - R - 6, Math.max(R + 6, py));
       const zw = W2 * Z, zh = H2 * Z, cl = (v, lo) => Math.min(0, Math.max(lo, v));
+      const hole = 'radial-gradient(circle ' + (R + 1) + 'px at ' + cx + 'px ' + cy + 'px, transparent 99%, #000 100%)';
+      shade.style.webkitMaskImage = shade.style.maskImage = hole;
       Object.assign(zoom.style, { left: cx - R + 'px', top: cy - R + 'px', width: D + 'px', height: D + 'px' });
       const inn = zoom.firstChild; inn.style.backgroundImage = 'url(' + w.image + ')'; inn.style.backgroundSize = zw + 'px ' + zh + 'px';
       inn.style.backgroundPosition = cl(R - d.x * zw, D - zw) + 'px ' + cl(R - d.y * zh, D - zh) + 'px';
@@ -254,15 +263,16 @@
     addEventListener("resize", place); stage.addEventListener("transitionend", place);
     const open = (w, j) => {
       stage.querySelectorAll('.spot').forEach((s, k) => s.classList.toggle('on', k === j));
-      at = [w, j]; stage.appendChild(zoom); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
+      requestAnimationFrame(() => { const r = box.getBoundingClientRect(); if (r.top > innerHeight - 170) scrollBy({ top: r.top - innerHeight + (innerWidth >= 900 ? 190 : Math.min(r.height + 24, innerHeight * .45)), behavior: 'smooth' }); });
+      at = [w, j]; stage.appendChild(shade); stage.appendChild(zoom); shade.classList.add('on'); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
       const d = w.details[j]; box.classList.add('open');
       box.querySelector('h2').innerHTML = md(d.title); box.querySelector('.body').textContent = d.body; box.querySelector('.src').href = d.source;
     };
     const paint = i => {
       const w = W[i];
-      stage.style.aspectRatio = String(w.aspect); pic.style.backgroundImage = 'url(' + w.image + ')';
+      stage.style.aspectRatio = String(w.aspect); fit(); pic.style.backgroundImage = 'url(' + w.image + ')';
       pic.setAttribute('aria-label', w.artist + ', ' + w.title + ', ' + w.year);
-      stage.querySelectorAll('.spot').forEach(s => s.remove()); at = null; zoom.classList.remove('pop'); zoom.remove();
+      stage.querySelectorAll('.spot').forEach(s => s.remove()); at = null; zoom.classList.remove('pop'); zoom.remove(); shade.classList.remove('on'); shade.remove();
       w.details.forEach((d, j) => { const s = document.createElement('button'); s.type = 'button'; s.className = 'spot'; s.textContent = j + 1;
         s.style.left = d.x * 100 + '%'; s.style.top = d.y * 100 + '%'; s.setAttribute('aria-label', 'Secret ' + (j + 1)); s.onclick = () => open(w, j); stage.appendChild(s); });
       [...dots.children].forEach((b, k) => b.classList.toggle('on', k === i));
@@ -271,6 +281,11 @@
       box.classList.remove('open');
       stage.classList.remove('swap');
     };
+    const frame = stage.parentNode;
+    const fit = () => { const w = W[cur]; if (!w) return;
+      frame.style.maxWidth = innerWidth >= 900 ? Math.max(280, (innerHeight - 450) * w.aspect + 24) + 'px' : '';
+      frame.style.marginLeft = innerWidth >= 900 ? 'auto' : ''; frame.style.marginRight = innerWidth >= 900 ? 'auto' : ''; };
+    addEventListener('resize', fit);
     const show = i => { i = (i + W.length) % W.length; if (i === cur) return; const first = cur < 0; cur = i;
       if (first) return paint(i); stage.classList.add('swap'); setTimeout(() => paint(i), 220); };
     document.querySelector('.pager .prev').onclick = () => show(cur - 1);
