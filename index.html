@@ -129,7 +129,7 @@
     footer .in{padding:22px 40px 30px}
   }
   /* Loading screen "Ink", same as the app (maquette 66a): 4 brush strokes cross the cream, the name appears in the paint, the "!" lights up. */
-  #ink{position:fixed;inset:0;z-index:50;background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .32s ease-in}
+  #ink{position:fixed;inset:0;z-index:50;background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s ease-in}
   #ink.out{opacity:0;pointer-events:none}
   #ink .cv{position:absolute;left:50%;transform:translateX(-50%);width:min(100vw,560px);aspect-ratio:390/340}
   /* since 11/12/2026, same as the app (maquette 100c): The Desperate Man cut out on yellow fills the screen, the bust rising from the bottom,
@@ -159,14 +159,15 @@
   let seen = false; try { seen = sessionStorage.getItem('ink') === '1'; sessionStorage.setItem('ink', '1'); } catch (_) {}
   if (seen) { box.remove(); return; }
   document.documentElement.classList.add('inking');
-  const CW = 390, ROWS = 16, STEP = 230, STROKE_MS = 420, BANG_AT = 1100, HOLD = 1550;
+  // 11/12/2026, "too fast, no time to understand": Courbet alone for 0.7 s, slower strokes, the finished name stays 1.8 s (about 4 s in all)
+  const CW = 390, ROWS = 16, START = 700, STEP = 320, STROKE_MS = 560, BANG_AT = START + 3 * STEP + STROKE_MS + 120, HOLD_AFTER = 1800;
   const S = [{ n: 1, from: 1, y: 96, h: 76 }, { n: 2, from: -1, y: 156, h: 84 }, { n: 3, from: 1, y: 210, h: 86 }, { n: 4, from: -1, y: 266, h: 60 }];
   const lag = (s, r) => { const a = Math.sin((r + s * 3.1) * 1.3) * .5 + .5, b = Math.sin(r * 7.7 + s * 11.3) * .5 + .5; return 6 + a * 22 + b * 10; };
   const imgs = [];
   const load = src => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; imgs.push(i); });
   const files = S.flatMap(s => ['img/splash/stroke-' + s.n + '.png', 'img/splash/logo-' + s.n + '.png']).concat('img/splash/bang.png', 'img/splash/courbet.webp');
   // slow connection: no animation rather than a wait
-  const late = setTimeout(done, 1200);
+  const late = setTimeout(done, 2500);
   Promise.all(files.map(load)).then(() => {
     clearTimeout(late);
     if (!document.body.contains(box)) return;
@@ -186,7 +187,7 @@
         im.src = 'img/splash/' + kind + '-' + s.n + '.png'; im.alt = ''; im.style.top = -(top + r * rh) + 'px';
         if (ink) im.style.height = ch + 'px';
         row.appendChild(im); (ink ? band : cv).appendChild(row);
-        rows.push({ row, im, dx: s.from * off, delay: si * STEP });
+        rows.push({ row, im, dx: s.from * off, delay: START + si * STEP });
       }
     }));
     const bang = document.createElement('img'); bang.className = 'bang'; bang.src = 'img/splash/bang.png'; bang.alt = ''; cv.appendChild(bang);
@@ -199,7 +200,7 @@
     // the "!" and the end ride the same clock as the strokes, so a slow first frame never lights it too early
     bang.style.transition = 'none';
     bang.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: BANG_AT, fill: 'both' })
-      .finished.then(() => setTimeout(done, HOLD - BANG_AT - 220));
+      .finished.then(() => setTimeout(done, HOLD_AFTER));
   });
 })();
 </script>
