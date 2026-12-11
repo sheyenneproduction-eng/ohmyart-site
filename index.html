@@ -54,8 +54,9 @@
   @keyframes pop{from{opacity:0;transform:scale(.6)}40%{opacity:1}to{opacity:1;transform:scale(1)}}
   .spot{z-index:3}
   /* layers: painting, shade (with a hole for the loupe), the numbers still bright, then the loupe on top (11/12/2026) */
-  .shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(10,13,26,.55);opacity:0;transition:opacity .25s}
-  .shade.on{opacity:1}
+  .shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(10,13,26,.55);opacity:0}
+  /* the shade comes once the loupe has grown to full size: before that its hole would show a light ring around the small loupe */
+  .shade.on{opacity:1;transition:opacity .2s .26s}
   .spot.on{opacity:0;pointer-events:none}
   .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 20px 0}
   .nav{flex:none}
@@ -264,7 +265,7 @@
     const open = (w, j) => {
       stage.querySelectorAll('.spot').forEach((s, k) => s.classList.toggle('on', k === j));
       requestAnimationFrame(() => { const r = box.getBoundingClientRect(); if (r.top > innerHeight - 170) scrollBy({ top: r.top - innerHeight + (innerWidth >= 900 ? 190 : Math.min(r.height + 24, innerHeight * .45)), behavior: 'smooth' }); });
-      at = [w, j]; stage.appendChild(shade); stage.appendChild(zoom); shade.classList.add('on'); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
+      at = [w, j]; stage.appendChild(shade); stage.appendChild(zoom); shade.classList.remove('on'); void shade.offsetWidth; shade.classList.add('on'); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
       const d = w.details[j]; box.classList.add('open');
       box.querySelector('h2').innerHTML = md(d.title); box.querySelector('.body').textContent = d.body; box.querySelector('.src').href = d.source;
     };
