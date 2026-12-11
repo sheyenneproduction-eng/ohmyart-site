@@ -12,7 +12,7 @@
 <meta property="og:description" content="Learn art through famous paintings and their infamous secrets.">
 <meta property="og:image" content="https://ohmyart.app/img/arnolfini.jpg">
 <meta name="theme-color" content="#efe7d8">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="icon" type="image/png" href="img/icon-tab-yellow.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -131,7 +131,14 @@
   /* Loading screen "Ink", same as the app (maquette 66a): 4 brush strokes cross the cream, the name appears in the paint, the "!" lights up. */
   #ink{position:fixed;inset:0;z-index:50;background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .32s ease-in}
   #ink.out{opacity:0;pointer-events:none}
-  #ink .cv{position:relative;width:min(100vw,560px);aspect-ratio:390/340;margin-top:-4vh}
+  #ink .cv{position:absolute;left:50%;transform:translateX(-50%);width:min(100vw,560px);aspect-ratio:390/340}
+  /* since 11/12/2026, same as the app (maquette 100c): The Desperate Man cut out on yellow fills the screen, the bust rising from the bottom,
+     and the strokes cross just under his eyes; cream until the picture is decoded, so the yellow never shows empty */
+  #ink.go{background:var(--sun)}
+  #ink .courbet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0}
+  #ink.go .courbet{opacity:1}
+  /* wider than the cut-out (computers): its straight left and right edges melt into the yellow */
+  #ink .courbet.wide{-webkit-mask:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
   /* the ink runs edge to edge of the screen, like in the app; only the name stays in its centred canvas (11/12/2026) */
   #ink .band{position:absolute;top:0;height:100%}
   #ink .row{position:absolute;left:0;width:100%;overflow:hidden}
@@ -143,7 +150,7 @@
 </style>
 </head>
 <body>
-<div id="ink" aria-hidden="true"><div class="cv"><div class="band"></div></div></div>
+<div id="ink" aria-hidden="true"><div class="cv"><div class="band"></div></div><img class="courbet" src="img/splash/courbet.webp" alt=""></div>
 <script>
 (() => {
   // Every first visit of a browsing session; a reload in the same tab goes straight to the page.
@@ -157,12 +164,16 @@
   const lag = (s, r) => { const a = Math.sin((r + s * 3.1) * 1.3) * .5 + .5, b = Math.sin(r * 7.7 + s * 11.3) * .5 + .5; return 6 + a * 22 + b * 10; };
   const imgs = [];
   const load = src => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; imgs.push(i); });
-  const files = S.flatMap(s => ['img/splash/stroke-' + s.n + '.png', 'img/splash/logo-' + s.n + '.png']).concat('img/splash/bang.png');
+  const files = S.flatMap(s => ['img/splash/stroke-' + s.n + '.png', 'img/splash/logo-' + s.n + '.png']).concat('img/splash/bang.png', 'img/splash/courbet.webp');
   // slow connection: no animation rather than a wait
   const late = setTimeout(done, 1200);
   Promise.all(files.map(load)).then(() => {
     clearTimeout(late);
     if (!document.body.contains(box)) return;
+    // the bust is 94% of the screen height (eyes at 45% of it, as on the phone), the ink starts just under the eyes
+    const SH = box.clientHeight, cs = SH * .943, eyesY = SH - cs + cs * 427 / 1024, pic = box.querySelector('.courbet');
+    pic.style.width = pic.style.height = cs + 'px'; if (cs < box.clientWidth) pic.classList.add('wide'); box.insertBefore(pic, cv); box.classList.add('go');
+    cv.style.top = eyesY + 40 * cv.clientWidth / 393 + 'px';
     const w = cv.clientWidth, k = w / CW, W = Math.max(w, box.clientWidth), ch = cv.clientHeight, still = matchMedia('(prefers-reduced-motion: reduce)').matches, rows = [];
     band.style.width = W + 'px'; band.style.left = -(W - w) / 2 + 'px';
     // one stroke (or its piece of name): 16 thin windows slide in from its side, each a few pixels apart, so the edge looks like bristles
