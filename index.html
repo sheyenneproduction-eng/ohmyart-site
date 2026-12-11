@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oh My Art! · Learn art through famous paintings and their infamous secrets</title>
-<meta name="description" content="Art history for total beginners. Tap a painting, find its secrets, and finally get what everyone sees in it. Join the waitlist for the app.">
+<meta name="description" content="Art history for total beginners. Tap a painting, find its secrets, and finally get what everyone sees in it. Get the app on Google Play.">
 <link rel="canonical" href="https://ohmyart.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ohmyart.app/">
@@ -37,12 +37,35 @@
   /* The painting on a museum wall: The Arnolfini Portrait in a gold frame, a magnifier on the mirror (detail x .503, y .304 in the app). */
   .frame{margin:0 20px;padding:12px;background:linear-gradient(135deg,#d9b35a,#a67c2e 45%,#e2c070 70%,#9a7128);border-radius:6px;box-shadow:0 2px 0 #7a5a1e,0 24px 50px rgba(60,40,10,.35)}
   .stage{position:relative;container-type:inline-size;width:100%;aspect-ratio:804/1100;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
-  .stage .pic{position:absolute;inset:0;background:url(img/arnolfini.jpg) center/cover}
-  .lens{position:absolute;left:50.3cqw;top:41.6cqw;width:8.2cqw;height:8.2cqw;margin:-4.1cqw 0 0 -4.1cqw;border-radius:50%;border:3px solid var(--sun)}
-  .loupe{position:absolute;left:62.6cqw;top:59.5cqw;width:38.5cqw;height:38.5cqw;margin:-19.25cqw 0 0 -19.25cqw;border-radius:50%;border:5px solid var(--sun);box-shadow:0 10px 30px rgba(0,0,0,.45);
-    background:url(img/arnolfini.jpg) no-repeat;background-size:260cqw auto;background-position:calc(-130.78cqw + 19.25cqw - 5px) calc(-108.13cqw + 19.25cqw - 5px)}
-  .tag{position:absolute;left:62.6cqw;top:82cqw;transform:translateX(-50%) rotate(-3deg);width:max-content;text-align:center;background:var(--sun);font-weight:800;font-size:clamp(13px,4.2cqw,17px);line-height:1.2;padding:7px 12px;border-radius:12px;box-shadow:0 3px 0 var(--sunDark)}
-  .cartel{margin:16px 40px 0 auto;width:max-content;background:#fff;padding:10px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:13px;line-height:1.35;color:rgba(20,26,46,.8)}
+  .stage{}
+  .stage .pic{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .25s}
+  .stage.swap .pic,.stage.swap .spot{opacity:0}
+  /* "Spin a painting" (11/12/2026): 5 paintings of the app, each with its 4 secrets; a yellow circle per secret, the text below */
+  .spot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid var(--sun);background:rgba(20,26,46,.12);text-shadow:0 1px 3px rgba(0,0,0,.8);
+    display:grid;place-items:center;color:#fff;font:800 16px 'Bricolage Grotesque',sans-serif;cursor:pointer;padding:0;box-shadow:0 0 0 2px rgba(0,0,0,.25);transition:transform .15s,background .15s,opacity .25s}
+  .spot:hover{transform:scale(1.1)}
+  /* the loupe, same as the app (LookCloser, maquette 29b): a round x2.1 zoom on the secret, thin white outline,
+     its number on a yellow sticker at the bottom right, the rest of the painting dimmed; it springs open */
+  .stage{overflow:hidden}
+  .zoom{position:absolute;z-index:3;pointer-events:none;border-radius:50%;opacity:0;transform:scale(.6)}
+  .zoom .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid #fff;background-repeat:no-repeat;box-shadow:0 0 0 2000px rgba(10,13,26,.55)}
+  .zoom b{position:absolute;width:26px;height:26px;border-radius:9px;background:var(--sun);color:#10142a;font-size:12.5px;font-weight:800;display:grid;place-items:center;transform:rotate(-6deg)}
+  .zoom.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1) forwards}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}40%{opacity:1}to{opacity:1;transform:scale(1)}}
+  .spot.on{background:var(--sun);color:var(--ink);transform:scale(1.15)}
+  .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+  .nav{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .dots{display:flex;justify-content:center;gap:8px}
+  .dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(20,26,46,.22);cursor:pointer;box-shadow:none;transition:width .2s}
+  .dots button.on{background:var(--ink);width:26px;border-radius:5px}
+  .secret{margin:16px 20px 0;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .secret:not(.open){padding:14px 20px;background:transparent;box-shadow:none;text-align:center}
+  .secret .hint{font-size:15px;color:rgba(20,26,46,.55)}
+  .secret h2{font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.2px}
+  .secret .body{margin-top:10px;font-size:15px;line-height:1.5;color:rgba(20,26,46,.78)}
+  .secret .src{display:inline-block;margin-top:10px;font-size:13px;color:rgba(20,26,46,.5)}
+  .secret:not(.open) h2,.secret:not(.open) .body,.secret:not(.open) .src,.secret.open .hint{display:none}
+  .cartel{margin:14px 20px 0 auto;width:max-content;background:#fff;padding:10px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:13px;line-height:1.35;color:rgba(20,26,46,.8)}
   .cartel b{display:block;font-size:14px;color:var(--ink)}
   .cartel a{text-decoration:none}
 
@@ -58,10 +81,15 @@
   button{height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s}
   button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
   button:disabled{opacity:.7;cursor:default}
+  .play{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-size:18px;font-weight:800;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s}
+  .play:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+  .play svg{color:var(--sun)}
+  .ios{margin:14px 0 12px;font-size:14px;text-align:center;color:rgba(20,26,46,.6)}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .note{margin-top:10px;font-size:13px;color:rgba(20,26,46,.55);text-align:center}
   .done{display:none;padding:18px;border-radius:16px;background:#fff;border:2px solid var(--sun);font-size:17px;font-weight:700;text-align:center}
-  .signup.joined form,.signup.joined .note{display:none}
+  .signup.joined form,.signup.joined .note,.signup.joined .ios{display:none}
+  form[hidden],.note[hidden]{display:none}
   .signup.joined .done{display:block}
   .err{margin-top:10px;font-size:14px;color:#b3261e;text-align:center}
 
@@ -80,7 +108,8 @@
     .top{grid-column:1/-1;padding:30px 0 10px}
     .art{grid-column:2;grid-row:2/span 2;padding-top:10px}
     .frame{margin:0}
-    .cartel{margin:18px 0 0 auto}
+    .cartel{margin:14px 0 0 auto}
+    .secret{margin:16px 0 0}
     .txt{grid-column:1;padding:50px 0 0}
     .logo small{font-size:28px}
     .logo span{font-size:68px;letter-spacing:-1.5px}
@@ -95,19 +124,22 @@
   #ink{position:fixed;inset:0;z-index:50;background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .32s ease-in}
   #ink.out{opacity:0;pointer-events:none}
   #ink .cv{position:relative;width:min(100vw,560px);aspect-ratio:390/340;margin-top:-4vh}
+  /* the ink runs edge to edge of the screen, like in the app; only the name stays in its centred canvas (11/12/2026) */
+  #ink .band{position:absolute;top:0;height:100%}
   #ink .row{position:absolute;left:0;width:100%;overflow:hidden}
   #ink .row img,#ink .bang{position:absolute;left:0;width:100%;height:auto;display:block}
+  #ink .band .row img{height:100%}
   #ink .bang{top:0;opacity:0;transition:opacity .22s}
   #ink.lit .bang{opacity:1}
   html.inking{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="ink" aria-hidden="true"><div class="cv"></div></div>
+<div id="ink" aria-hidden="true"><div class="cv"><div class="band"></div></div></div>
 <script>
 (() => {
   // Every first visit of a browsing session; a reload in the same tab goes straight to the page.
-  const box = document.getElementById('ink'), cv = box.firstChild;
+  const box = document.getElementById('ink'), cv = box.firstChild, band = cv.firstChild;
   const done = () => { box.classList.add('out'); document.documentElement.classList.remove('inking'); setTimeout(() => box.remove(), 400); };
   let seen = false; try { seen = sessionStorage.getItem('ink') === '1'; sessionStorage.setItem('ink', '1'); } catch (_) {}
   if (seen) { box.remove(); return; }
@@ -123,15 +155,18 @@
   Promise.all(files.map(load)).then(() => {
     clearTimeout(late);
     if (!document.body.contains(box)) return;
-    const w = cv.clientWidth, k = w / CW, still = matchMedia('(prefers-reduced-motion: reduce)').matches, rows = [];
+    const w = cv.clientWidth, k = w / CW, W = Math.max(w, box.clientWidth), ch = cv.clientHeight, still = matchMedia('(prefers-reduced-motion: reduce)').matches, rows = [];
+    band.style.width = W + 'px'; band.style.left = -(W - w) / 2 + 'px';
     // one stroke (or its piece of name): 16 thin windows slide in from its side, each a few pixels apart, so the edge looks like bristles
     ['stroke', 'logo'].forEach(kind => S.forEach((s, si) => {
       const top = Math.round(Math.max(0, (s.y - s.h / 2 - 28) * k)), rh = Math.ceil(((s.h + 56) * k) / ROWS);
       for (let r = 0; r < ROWS; r++) {
-        const off = w + lag(si, r) * k, row = document.createElement('div'), im = document.createElement('img');
+        const ink = kind === 'stroke', box2 = ink ? W : w; // ink rows are as wide as the screen, name rows as wide as the canvas
+        const off = box2 + lag(si, r) * k, row = document.createElement('div'), im = document.createElement('img');
         row.className = 'row'; row.style.top = (top + r * rh) + 'px'; row.style.height = rh + 'px';
         im.src = 'img/splash/' + kind + '-' + s.n + '.png'; im.alt = ''; im.style.top = -(top + r * rh) + 'px';
-        row.appendChild(im); cv.appendChild(row);
+        if (ink) im.style.height = ch + 'px';
+        row.appendChild(im); (ink ? band : cv).appendChild(row);
         rows.push({ row, im, dx: s.from * off, delay: si * STEP });
       }
     }));
@@ -150,30 +185,36 @@
 })();
 </script>
 <div class="wrap">
-  <div class="top"><a class="brand" href="./"><img src="img/apple-touch-icon.png" alt=""><b class="logo" aria-label="Oh My Art!"><small>Oh my</small><span>ART<i>!</i></span></b><span class="pill">App coming soon</span></a></div>
+  <div class="top"><a class="brand" href="./"><img src="img/apple-touch-icon.png" alt=""><b class="logo" aria-label="Oh My Art!"><small>Oh my</small><span>ART<i>!</i></span></b><span class="pill">Out now on Android</span></a></div>
 
   <div class="art">
     <div class="frame">
-      <div class="stage" role="img" aria-label="Jan van Eyck, The Arnolfini Portrait, 1434: a man and a woman stand in a room, a round mirror hangs on the wall behind them. A magnifier enlarges the mirror.">
-        <div class="pic"></div><div class="lens"></div><div class="loupe"></div>
-        <div class="tag">A tiny mirror<br>shows 2 more people.</div>
+      <div class="stage" id="stage">
+        <div class="pic" role="img"></div>
       </div>
     </div>
-    <div class="cartel"><b>The Arnolfini Portrait</b>Jan van Eyck, 1434<br><a href="https://www.nationalgallery.org.uk/paintings/jan-van-eyck-the-arnolfini-portrait" target="_blank" rel="noopener">The National Gallery, London</a></div>
+    <div class="pager"><button class="nav prev" type="button" aria-label="Previous painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dots" aria-label="Paintings"></div><button class="nav next" type="button" aria-label="Next painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="cartel"><b></b><span class="who"></span><br><a target="_blank" rel="noopener"></a></div>
+    <div class="secret" aria-live="polite">
+      <p class="hint">Tap a yellow circle to reveal a secret.</p>
+      <h2></h2><p class="body"></p><a class="src" target="_blank" rel="noopener">Source</a>
+    </div>
   </div>
 
   <div class="txt">
     <h1>Learn art through famous paintings and their <span class="hl">infamous secrets</span>.</h1>
     <p class="sub">Art history for total beginners. Tap a painting, find its secrets, and finally get what everyone sees in it.</p>
     <div class="signup">
-      <form class="join" data-source="hero" novalidate>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.sheyenne.artstudy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3.5v17a.6.6 0 0 0 .9.5l14.4-8.5a.6.6 0 0 0 0-1L5.9 3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>Get it on Google Play</a>
+      <p class="ios"><a href="#" class="ios-open">On iPhone? Get one email when it's out.</a></p>
+      <form class="join" data-source="iphone" novalidate hidden>
         <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit">Join the waitlist</button>
+        <button type="submit">Join the iPhone waitlist</button>
       </form>
-      <p class="done" role="status">You're on the list. We'll email you when the app is out.</p>
+      <p class="done" role="status">You're on the list. We'll email you when the iPhone app is out.</p>
       <p class="err" role="alert" hidden>That didn't go through. Try again in a moment.</p>
-      <p class="note">We'll email you once, when the app is out. <a href="privacy.html#waitlist">Privacy</a></p>
+      <p class="note" hidden>We'll email you once, when the iPhone app is out. <a href="privacy.html#waitlist">Privacy</a></p>
     </div>
   </div>
 
@@ -188,7 +229,58 @@
   <div class="in"><span>© 2026 Oh My Art!</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@ohmyart.app">hello@ohmyart.app</a></span></div>
 </footer>
 
+<script src="js/secrets.js"></script>
 <script>
+  // "Spin a painting": arrows, dots or a swipe change the painting; each yellow circle opens its secret below.
+  (() => {
+    const W = window.SECRETS || [], stage = document.getElementById('stage'), pic = stage.querySelector('.pic');
+    const dots = document.querySelector('.dots'), cartel = document.querySelector('.cartel'), box = document.querySelector('.secret');
+    const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
+    W.forEach((w, i) => { const im = new Image(); im.src = w.image; const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.title); b.onclick = () => show(i); dots.appendChild(b); });
+    let cur = -1;
+    const zoom = document.createElement('div'); zoom.className = 'zoom'; zoom.innerHTML = '<div class="in"></div><b></b>';
+    let at = null; // [work, secret] of the open loupe
+    const place = () => {
+      if (!at) return; const [w, j] = at, d = w.details[j];
+      const W2 = stage.clientWidth, H2 = stage.clientHeight, D = Math.min(190, H2 - 12, W2 * .52), R = D / 2, Z = 2.1;
+      const px = d.x * W2, py = d.y * H2, cx = Math.min(W2 - R - 8, Math.max(R + 8, px)), cy = Math.min(H2 - R - 6, Math.max(R + 6, py));
+      const zw = W2 * Z, zh = H2 * Z, cl = (v, lo) => Math.min(0, Math.max(lo, v));
+      Object.assign(zoom.style, { left: cx - R + 'px', top: cy - R + 'px', width: D + 'px', height: D + 'px' });
+      const inn = zoom.firstChild; inn.style.backgroundImage = 'url(' + w.image + ')'; inn.style.backgroundSize = zw + 'px ' + zh + 'px';
+      inn.style.backgroundPosition = cl(R - d.x * zw, D - zw) + 'px ' + cl(R - d.y * zh, D - zh) + 'px';
+      const b = zoom.lastChild; b.textContent = j + 1; b.style.left = R + R * .707 - 13 + 'px'; b.style.top = R + R * .707 - 13 + 'px';
+    };
+    addEventListener("resize", place); stage.addEventListener("transitionend", place);
+    const open = (w, j) => {
+      stage.querySelectorAll('.spot').forEach((s, k) => s.classList.toggle('on', k === j));
+      at = [w, j]; stage.appendChild(zoom); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
+      const d = w.details[j]; box.classList.add('open');
+      box.querySelector('h2').innerHTML = md(d.title); box.querySelector('.body').textContent = d.body; box.querySelector('.src').href = d.source;
+    };
+    const paint = i => {
+      const w = W[i];
+      stage.style.aspectRatio = String(w.aspect); pic.style.backgroundImage = 'url(' + w.image + ')';
+      pic.setAttribute('aria-label', w.artist + ', ' + w.title + ', ' + w.year);
+      stage.querySelectorAll('.spot').forEach(s => s.remove()); at = null; zoom.classList.remove('pop'); zoom.remove();
+      w.details.forEach((d, j) => { const s = document.createElement('button'); s.type = 'button'; s.className = 'spot'; s.textContent = j + 1;
+        s.style.left = d.x * 100 + '%'; s.style.top = d.y * 100 + '%'; s.setAttribute('aria-label', 'Secret ' + (j + 1)); s.onclick = () => open(w, j); stage.appendChild(s); });
+      [...dots.children].forEach((b, k) => b.classList.toggle('on', k === i));
+      cartel.querySelector('b').textContent = w.title; cartel.querySelector('.who').textContent = w.artist + ', ' + w.year;
+      const a = cartel.querySelector('a'); a.href = w.museumUrl; a.textContent = w.museum.replace(/ \(.*\)$/, '') + ', ' + w.city;
+      box.classList.remove('open');
+      stage.classList.remove('swap');
+    };
+    const show = i => { i = (i + W.length) % W.length; if (i === cur) return; const first = cur < 0; cur = i;
+      if (first) return paint(i); stage.classList.add('swap'); setTimeout(() => paint(i), 220); };
+    document.querySelector('.pager .prev').onclick = () => show(cur - 1);
+    document.querySelector('.pager .next').onclick = () => show(cur + 1);
+    let x0 = null; stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+    if (W.length) show(0);
+  })();
+  document.querySelectorAll('.ios-open').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const box = a.closest('.signup');
+    box.querySelector('form').hidden = false; box.querySelector('.note').hidden = false; a.parentNode.hidden = true; box.querySelector('input[type=email]').focus(); }));
   // The waitlist writes to its own table in the Supabase project Loop (site/supabase/01-waitlist.sql).
   // The publishable key is public by design: the table only accepts new rows and cannot be read.
   const SUPABASE_URL = 'https://ttqoliuvnjctbbrjusdx.supabase.co';
@@ -216,7 +308,7 @@
       err.textContent = 'That didn\'t go through. Try again in a moment.';
       err.hidden = false;
     } finally {
-      button.disabled = false; button.textContent = 'Join the waitlist';
+      button.disabled = false; button.textContent = 'Join the iPhone waitlist';
     }
   }));
 </script>
