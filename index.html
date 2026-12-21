@@ -16,123 +16,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root{--ink:#141a2e;--wall:#efe7d8;--sun:#f4c542;--sunDark:#b8901f}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--wall)}
-  body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
-    background:radial-gradient(900px 600px at 70% 30%,#fbf7ef,transparent 70%) fixed,var(--wall)}
-  a{color:inherit}
-  .hl{background:var(--sun);padding:0 6px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-
-  .top{padding:22px 20px}
-  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:8px;text-decoration:none}
-  .brand img{width:48px;height:48px;border-radius:12px;transform:rotate(-4deg)}
-  /* The logo: « Oh my » in a serif italic, then ART! big and bold. */
-  .logo{display:flex;flex-direction:column;line-height:.8;font-weight:800;font-variation-settings:'opsz' 96}
-  .logo small{font-family:'DM Serif Display',serif;font-style:italic;font-weight:400;font-variation-settings:normal;font-size:24px;margin:0 0 2px 2px}
-  .logo span{font-size:58px;letter-spacing:-1.3px}
-  .logo i{font-style:normal;color:#e0a800}
-
-  /* The painting on a museum wall: The Arnolfini Portrait in a gold frame, a magnifier on the mirror (detail x .503, y .304 in the app). */
-  /* the paintings are stacked one behind the other (14/12/2026): the front one flies off to the side, the next ones step forward */
-  .deck{position:relative;margin:0 20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-  .frame{position:absolute;top:50%;left:0;padding:12px;transition:transform .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),opacity .35s;background:linear-gradient(135deg,#d9b35a,#a67c2e 45%,#e2c070 70%,#9a7128);border-radius:6px}
-  .stage{position:relative;container-type:inline-size;width:100%;height:100%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
-  .frame.still,.frame.still .veil{transition:none}
-  .frame.back{cursor:pointer}
-  .frame .veil{position:absolute;inset:0;border-radius:6px;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .5s}
-  @media (prefers-reduced-motion:reduce){.frame,.frame .veil{transition:none}}
-  .stage .pic{position:absolute;inset:0;background:center/cover no-repeat}
-  .deck.ready .spot{animation:spotin .25s .3s backwards}
-  @keyframes spotin{from{opacity:0}}
-  /* "Spin a painting" (11/12/2026): 5 paintings of the app, each with its 4 secrets; a yellow circle per secret, the text below */
-  .spot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid var(--sun);background:rgba(20,26,46,.12);text-shadow:0 1px 3px rgba(0,0,0,.8);
-    display:grid;place-items:center;color:#fff;font:800 16px 'Bricolage Grotesque',sans-serif;cursor:pointer;padding:0;box-shadow:0 0 0 2px rgba(0,0,0,.25);transition:transform .15s,background .15s,opacity .25s}
-  .spot:hover{transform:scale(1.1)}
-  /* the loupe, same as the app (LookCloser, maquette 29b): a round x2.1 zoom on the secret, thin white outline,
-     its number on a yellow sticker at the bottom right, the rest of the painting dimmed; it springs open */
-  .stage{overflow:hidden}
-  .zoom{position:absolute;z-index:4;pointer-events:none;border-radius:50%;opacity:0;transform:scale(.6)}
-  .zoom .in{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid #fff;background-repeat:no-repeat}
-  .zoom b{position:absolute;width:26px;height:26px;border-radius:9px;background:var(--sun);color:#10142a;font-size:12.5px;font-weight:800;display:grid;place-items:center;transform:rotate(-6deg)}
-  .zoom.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1) forwards}
-  @keyframes pop{from{opacity:0;transform:scale(.6)}40%{opacity:1}to{opacity:1;transform:scale(1)}}
-  .spot{z-index:3}
-  /* layers: painting, shade (with a hole for the loupe), the numbers still bright, then the loupe on top (11/12/2026) */
-  .shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(10,13,26,.55);opacity:0}
-  /* the shade comes once the loupe has grown to full size: before that its hole would show a light ring around the small loupe */
-  .shade.on{opacity:1;transition:opacity .2s .26s}
-  .spot.on{opacity:0;pointer-events:none}
-  .pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 20px 0}
-  .nav{flex:none}
-  .nav{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:none}
-  .dots{display:flex;justify-content:center;gap:8px}
-  .dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(20,26,46,.22);cursor:pointer;box-shadow:none;transition:width .2s}
-  .dots button.on{background:var(--ink);width:26px;border-radius:5px}
-  .secret{margin:16px 20px 0;background:#fff;border-radius:16px;padding:18px 20px}
-  .secret:not(.open){padding:14px 20px;background:transparent;box-shadow:none;text-align:center}
-  .secret .hint{font-size:15px;color:rgba(20,26,46,.55)}
-  .secret h2{font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.2px}
-  .secret .body{margin-top:10px;font-size:15px;line-height:1.5;color:rgba(20,26,46,.78)}
-  .secret .src{display:inline-block;margin-top:10px;font-size:13px;color:rgba(20,26,46,.5)}
-  .secret:not(.open) h2,.secret:not(.open) .body,.secret:not(.open) .src,.secret.open .hint{display:none}
-  .cartel{flex:1;min-width:0;max-width:300px;text-align:center;font-size:13px;line-height:1.35;color:rgba(20,26,46,.65)}
-  .cartel b{display:block;font-size:15px;color:var(--ink)}
-  .cartel span,.cartel a{display:block}
-  .cartel a{text-decoration:none;font-size:12px;color:rgba(20,26,46,.5)}
-  .cartel .dots{margin-top:8px}
-
-  .txt{padding:30px 20px 0}
-  h1{font-size:33px;line-height:1.08;font-weight:800;letter-spacing:-.6px}
-  .sub{margin-top:14px;font-size:16px;line-height:1.45;color:rgba(20,26,46,.75)}
-
-  .signup{margin-top:22px}
-  form{display:flex;flex-direction:column;gap:10px}
-  input[type=email]{height:54px;border-radius:16px;background:#fff;border:1.5px solid rgba(20,26,46,.18);padding:0 18px;font-family:inherit;font-size:16px;font-weight:500;color:var(--ink);outline:none}
-  input[type=email]::placeholder{color:rgba(20,26,46,.5)}
-  input[type=email]:focus{border-color:var(--ink)}
-  button{height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:none;transition:opacity .1s}
-  button:active{opacity:.85}
-  button:disabled{opacity:.7;cursor:default}
-  .play{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-size:18px;font-weight:800;transition:transform .1s}
-  .play:active{transform:scale(.98)}
-  .play svg{color:var(--sun)}
-  .ios{margin:14px 0 12px;font-size:14px;text-align:center;color:rgba(20,26,46,.6)}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-  .note{margin-top:10px;font-size:13px;color:rgba(20,26,46,.55);text-align:center}
-  .done{display:none;padding:18px;border-radius:16px;background:#fff;border:2px solid var(--sun);font-size:17px;font-weight:700;text-align:center}
-  .signup.joined form,.signup.joined .note,.signup.joined .ios{display:none}
-  form[hidden],.note[hidden]{display:none}
-  .signup.joined .done{display:block}
-  .err{margin-top:10px;font-size:14px;color:#b3261e;text-align:center}
-
-  .steps{display:flex;flex-direction:column;gap:16px;padding:34px 20px 60px}
-  .step{display:flex;gap:14px;align-items:flex-start}
-  .num{flex:none;width:38px;height:38px;border-radius:12px;background:var(--sun);font-weight:800;font-size:17px;display:grid;place-items:center;transform:rotate(-6deg)}
-  .step b{display:block;font-size:16px;font-weight:800}
-  .step span{display:block;font-size:14px;line-height:1.4;color:rgba(20,26,46,.65)}
-
-  footer{border-top:1px solid rgba(20,26,46,.12)}
-  footer .in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;padding:22px 20px 30px;font-size:13px;color:rgba(20,26,46,.6)}
-  footer a{text-decoration:none}
-
-  @media (min-width:900px){
-    .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 470px;grid-template-rows:auto auto 1fr;gap:0 80px;padding:0 40px}
-    .top{grid-column:1/-1;padding:30px 0 10px}
-    .art{grid-column:2;grid-row:2/span 2;padding-top:10px}
-    .deck{margin:0}
-    .pager{margin:14px 0 0}
-    .secret{margin:16px 0 0}
-    .txt{grid-column:1;padding:50px 0 0}
-    .logo small{font-size:28px}
-    .logo span{font-size:68px;letter-spacing:-1.5px}
-    h1{font-size:50px;letter-spacing:-1.1px}
-    .sub{font-size:18px}
-    .signup{max-width:440px}
-    .note{text-align:left}
-    .steps{grid-column:1;align-self:start;padding:40px 0 70px}
-    footer .in{padding:22px 40px 30px}
-  }
+  :root{--wall:#efe7d8;--sun:#f4c542}
   /* Loading screen "Ink", same as the app (maquette 66a): 4 brush strokes cross the cream, the name appears in the paint, the "!" lights up. */
   #ink{position:fixed;inset:0;z-index:50;background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s ease-in}
   #ink.out{opacity:0;pointer-events:none}
@@ -153,6 +37,165 @@
   #ink.lit .bang{opacity:1}
   html.inking{overflow:hidden}
 </style>
+<style>
+  /* Home rebuilt on 21/12/2026, structure taken from the Shortyear site: a question, the painting explained, Fingerprints, how it works, Google Play. */
+  :root{--ink:#141a2e;--wall:#efe7d8;--sun:#f4c542;--gold:#c99a12;--mut:rgba(20,26,46,.62);--line:rgba(20,26,46,.13)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--wall)}
+  body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background:radial-gradient(900px 600px at 72% 10%,#fbf7ef,transparent 70%),var(--wall)}
+  a{color:inherit}
+  img{display:block}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .hl{background:var(--sun);color:var(--ink);padding:0 6px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .serif{font-family:'DM Serif Display',serif;font-weight:400}
+  em{font-style:normal;color:#e0a800}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .brand img{width:42px;height:42px;border-radius:11px;transform:rotate(-4deg)}
+  .logo{display:flex;flex-direction:column;line-height:.8;font-weight:800;font-variation-settings:'opsz' 96}
+  .logo small{font-family:'DM Serif Display',serif;font-style:italic;font-weight:400;font-variation-settings:normal;font-size:19px;margin:0 0 2px 2px}
+  .logo span{font-size:40px;letter-spacing:-1px}
+  .logo i{font-style:normal;color:#e0a800}
+  .getapp{font-size:16px;font-weight:700;color:#2a5bd7;text-decoration:none}
+
+  .kick{font-size:12px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px}
+  .kick:after{content:"";width:50px;height:1px;background:currentColor;opacity:.45}
+  .kick.c{justify-content:center}.kick.c:after{display:none}
+  h1,h2{font-family:'DM Serif Display',serif;font-weight:400;letter-spacing:-.5px}
+  h2{font-size:40px;line-height:1.07;margin:14px 0 12px}
+  section{padding-top:90px}
+
+  /* the Google Play badge */
+  .gp{display:inline-flex;align-items:center;gap:12px;background:#000;color:#fff;border-radius:12px;padding:10px 22px 10px 15px;border:1.5px solid #555;text-decoration:none;transition:transform .12s}
+  .gp:hover{transform:translateY(-2px)}.gp:active{transform:scale(.98)}
+  .gp svg{width:28px;flex:none}.gp span{line-height:1.05}.gp small{font-size:10.5px;letter-spacing:.5px}.gp b{display:block;font-size:23px;font-weight:600}
+
+  /* hero */
+  .hero{display:grid;gap:44px;padding:20px 0 10px}
+  h1{font-size:46px;line-height:1.02;margin:18px 0 20px}
+  .sub{font-size:22px;line-height:1.45;font-weight:600}.sub .soft{color:var(--mut)}
+  .lead{margin-top:18px;font-size:17px;line-height:1.55;color:var(--mut);max-width:520px}
+  .cta{margin-top:28px}
+  .ios{margin-top:14px;font-size:14px;color:var(--mut)}.ios a{color:#2a5bd7;text-decoration:none;font-weight:600}
+  .signup form{display:flex;gap:8px;margin-top:12px;max-width:440px}
+  .signup input[type=email]{flex:1;min-width:0;height:50px;border-radius:14px;background:#fff;border:1.5px solid rgba(20,26,46,.18);padding:0 16px;font:500 16px 'Bricolage Grotesque',sans-serif;color:var(--ink);outline:none}
+  .signup input[type=email]:focus{border-color:var(--ink)}
+  .signup button{height:50px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;padding:0 18px;cursor:pointer}
+  .signup button:disabled{opacity:.7}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .note{margin-top:8px;font-size:13px;color:var(--mut)}
+  .done{display:none;margin-top:12px;padding:14px 16px;border-radius:14px;background:#fff;border:2px solid var(--sun);font-size:16px;font-weight:700;max-width:440px}
+  .signup.joined form,.signup.joined .note,.signup.joined .ios{display:none}
+  .signup.joined .done{display:block}
+  form[hidden],.note[hidden],.err[hidden]{display:none!important}
+  .err{margin-top:8px;font-size:14px;color:#b3261e}
+
+  /* a painting in its gold frame, with loupes */
+  .frame{position:relative;padding:12px;border-radius:6px;background:linear-gradient(135deg,#d9b35a,#a67c2e 45%,#e2c070 70%,#9a7128)}
+  .pic{position:relative;background:center/cover no-repeat;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);overflow:hidden}
+  .shade{position:absolute;inset:0;background:rgba(10,13,26,.58);opacity:0;transition:opacity .6s .15s}
+  .lens{position:absolute;border-radius:50%;border:2px solid #fff;outline:4px solid var(--sun);background-repeat:no-repeat;overflow:hidden;background-color:#1a1712;
+    transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+  .lens canvas{width:100%;height:100%;display:block}
+  .badge{position:absolute;width:34px;height:34px;border-radius:11px;background:var(--sun);color:var(--ink);font-weight:800;font-size:16px;display:grid;place-items:center;transform:rotate(-6deg) scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .on .shade{opacity:1}
+  .on .lens{transform:translate(-50%,-50%) scale(1);opacity:1}
+  .on .badge{transform:rotate(-6deg) scale(1)}
+  .on .lens:nth-of-type(2),.on .badge:nth-of-type(2){transition-delay:.35s}
+  .hero .frame{transform:rotate(2deg);max-width:520px;width:100%;justify-self:center}
+  .hero .pic{aspect-ratio:.731;background-image:url(img/works/arnolfini-portrait.jpg)}
+  .tag{position:absolute;right:-8px;bottom:56px;max-width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.4;transform:rotate(-2deg) translateY(10px);opacity:0;transition:opacity .4s .5s,transform .4s .5s}
+  .tag b{display:block;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+  .on .tag{opacity:1;transform:rotate(-2deg)}
+
+  /* The Ambassadors, explained: who, on the painting, the context, the point */
+  .look .s1{font-size:19px;font-weight:600;color:var(--mut)}
+  .row{display:grid;gap:28px;margin-top:36px;align-items:center}
+  .look .pic{aspect-ratio:1.014;background-image:url(img/works/the-ambassadors.jpg)}
+  .who{position:absolute;z-index:5;top:3%;background:rgba(255,255,255,.94);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:800;line-height:1.2}
+  .who small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+  .lbl{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
+  .it{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:14px}
+  .num{flex:none;width:38px;height:38px;border-radius:12px;background:var(--sun);display:grid;place-items:center;font-weight:800;font-size:17px;transform:rotate(-6deg)}
+  .it h3{font-size:19px;line-height:1.25;font-weight:800}.it p{margin-top:5px;font-size:16px;color:var(--mut)}
+  .ctx{margin-top:34px;display:grid;background:var(--ink);color:#f3eee4;border-radius:26px;overflow:hidden}
+  .yr{background:#1d2440;padding:26px 28px;font-family:'DM Serif Display',serif;font-size:70px;line-height:1;color:var(--sun)}
+  .yr small{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(243,238,228,.6);margin-bottom:8px}
+  .ct{padding:28px}.ct .lbl{color:rgba(243,238,228,.55);margin-bottom:10px}.ct .lbl+p{margin-bottom:0}
+  .ct p{font-size:21px;line-height:1.38;font-weight:600}.ct p b{color:var(--sun)}
+  .ct .lbl.two{margin-top:24px}
+  .ct p.sm{margin-top:10px;font-size:14px;font-weight:400;color:rgba(243,238,228,.55)}
+  .ct p.sm a{color:rgba(243,238,228,.75)}
+  .after{margin-top:32px;text-align:center;font-size:19px;font-weight:600;line-height:1.45}.after b{color:var(--gold)}
+
+  /* Fingerprints */
+  .fp,.how{text-align:center}
+  .fp .s2,.how .s2{font-size:18px;line-height:1.5;color:var(--mut);max-width:620px;margin:0 auto}
+  .cards{display:grid;gap:22px;margin-top:44px;text-align:left}
+  .card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 26px}
+  .zc{position:relative;width:200px;height:200px;margin:0 auto 24px}
+  .zc .lens{left:50%;top:50%;width:100%;height:100%}
+  .zc .badge{right:4px;bottom:6px}
+  .card .w{font-size:11.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
+  .card h3{margin-top:8px;font-size:21px;line-height:1.3;font-weight:700}
+
+  /* how it works */
+  .steps{display:grid;gap:22px;margin-top:44px;text-align:left}
+  .step{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+  .step .t{padding:24px 26px 0}
+  .step .n{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mut)}.step .n b{color:var(--ink);margin-left:8px}
+  .step h3{margin-top:8px;font-size:22px;line-height:1.25;font-weight:800}
+  .step p{margin-top:8px;font-size:15.5px;line-height:1.5;color:var(--mut)}
+  .step .shot{margin-top:20px;height:300px;background-size:100% auto;background-position:center 80%;background-repeat:no-repeat}
+  .facts{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;gap:26px 56px;margin-top:56px}
+  .facts div{font-size:15px;color:var(--mut)}.facts b{display:block;font-family:'DM Serif Display',serif;font-size:46px;color:var(--ink);font-weight:400;line-height:1.1}
+
+  /* final */
+  .final{margin-top:100px;background:var(--sun);border-radius:30px;padding:40px 28px 0;display:grid;overflow:hidden}
+  .final h2{margin:0 0 12px;font-size:44px}.final p{font-size:18px;color:rgba(20,26,46,.75)}
+  .final .gp{margin-top:24px}
+  .final .cb{height:280px;margin:20px -28px 0;background:url(img/splash/courbet.webp) center bottom/contain no-repeat}
+  footer{margin-top:50px;border-top:1px solid var(--line)}
+  footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:22px 20px 30px;font-size:13px;color:var(--mut)}
+  footer a{text-decoration:none}
+
+  /* things appear as you scroll */
+  .rise{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.3,1)}
+  .rise.on{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.rise,.lens,.badge,.tag,.shade{transition:none!important}}
+
+  @media (min-width:900px){
+    .wrap{padding:0 40px}
+    .top{padding:26px 0}
+    section{padding-top:130px}
+    .hero{grid-template-columns:1fr 480px;gap:60px;align-items:center;padding:30px 0 0}
+    h1{font-size:62px}
+    .sub{font-size:27px}.lead{font-size:19px}
+    h2{font-size:60px}
+    .tag{right:-34px;bottom:70px}
+    .look .s1{font-size:23px}
+    .row{grid-template-columns:600px 1fr;gap:60px}
+    .who{font-size:15px;padding:8px 12px}.who small{font-size:12px}
+    .it h3{font-size:22px}.it p{font-size:17px}
+    .ctx{grid-template-columns:290px 1fr}
+    .yr{padding:44px 40px;font-size:92px}
+    .ct{padding:38px 46px}.ct p{font-size:26px}
+    .after{font-size:22px}
+    .cards{grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px}
+    .card:nth-child(1){transform:rotate(-1.5deg)}.card:nth-child(3){transform:rotate(1.5deg)}.card:nth-child(2){margin-top:30px}
+    .zc{width:220px;height:220px}
+    .steps{grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px}
+    .step .shot{height:330px}
+    .facts{grid-template-columns:repeat(4,auto);gap:70px;margin-top:76px}
+    .facts b{font-size:54px}
+    .final{grid-template-columns:1fr 360px;align-items:center;padding:64px 0 64px 80px;margin-top:140px}
+    .final h2{font-size:58px}
+    .final .cb{height:380px;margin:-64px 0 -64px 0;background-position:center bottom;background-size:cover}
+    footer .in{padding:22px 40px 30px}
+  }
+</style>
 </head>
 <body>
 <div id="ink" aria-hidden="true"><div class="cv"><div class="band"></div></div><img class="courbet" src="img/splash/courbet.webp" alt=""></div>
@@ -162,7 +205,7 @@
   const box = document.getElementById('ink'), cv = box.firstChild, band = cv.firstChild;
   const done = () => { box.classList.add('out'); document.documentElement.classList.remove('inking'); setTimeout(() => box.remove(), 400); };
   let seen = false; try { seen = sessionStorage.getItem('ink') === '1'; sessionStorage.setItem('ink', '1'); } catch (_) {}
-  if (seen) { box.remove(); return; }
+  if (seen || location.search.includes('static')) { box.remove(); return; }
   document.documentElement.classList.add('inking');
   // 11/12/2026, "too fast, no time to understand": Courbet alone for 0.7 s, slower strokes, the finished name stays 1.3 s (she asked 0.5 s less, same day)
   const CW = 390, ROWS = 16, START = 700, STEP = 320, STROKE_MS = 560, BANG_AT = START + 3 * STEP + STROKE_MS + 120, HOLD_AFTER = 1300;
@@ -210,38 +253,110 @@
 })();
 </script>
 <div class="wrap">
-  <div class="top"><a class="brand" href="./"><img src="img/apple-touch-icon.png" alt=""><b class="logo" aria-label="Oh My Art!"><small>Oh my</small><span>ART<i>!</i></span></b></a></div>
+  <div class="top">
+    <a class="brand" href="./"><img src="img/apple-touch-icon.png" alt=""><b class="logo" aria-label="Oh My Art!"><small>Oh my</small><span>ART<i>!</i></span></b></a>
+    <a class="getapp" href="https://play.google.com/store/apps/details?id=com.sheyenne.artstudy" target="_blank" rel="noopener">Get the app ›</a>
+  </div>
 
-  <div class="art">
-    <div class="deck" id="deck"></div>
-    <div class="pager"><button class="nav prev" type="button" aria-label="Previous painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cartel"><b></b><span class="who"></span><a target="_blank" rel="noopener"></a><div class="dots" aria-label="Paintings"></div></div><button class="nav next" type="button" aria-label="Next painting"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    <div class="secret" aria-live="polite">
-      <p class="hint">Tap a yellow circle to reveal a secret.</p>
-      <h2></h2><p class="body"></p><a class="src" target="_blank" rel="noopener">Source</a>
+  <div class="hero">
+    <div class="rise">
+      <div class="kick">Art history for Android</div>
+      <h1>Do all paintings look the same to you?</h1>
+      <p class="sub"><span class="soft">You're not missing taste.</span><br><span class="hl">You're missing the details.</span></p>
+      <p class="lead">Every masterpiece hides tiny details that make it one of a kind. Oh My Art! puts a loupe on them, one painting a day.</p>
+      <div class="signup cta">
+        <a class="gp" href="https://play.google.com/store/apps/details?id=com.sheyenne.artstudy" target="_blank" rel="noopener"><svg viewBox="0 0 30 32" aria-hidden="true"><path fill="#00d3ff" d="M1 1l15 15L1 31c-.6-.3-1-1-1-1.8V2.8C0 2 .4 1.3 1 1z"/><path fill="#00f076" d="M21 11L16 16 1 1c.3-.2.8-.2 1.3 0z"/><path fill="#ff3a44" d="M21 21L2.3 31c-.5.3-1 .2-1.3 0l15-15z"/><path fill="#ffd400" d="M27.6 14.4c1.2.7 1.2 2.5 0 3.2L21 21l-5-5 5-5z"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+        <p class="ios"><a href="#" class="ios-open">On iPhone? Get one email when it's out ›</a></p>
+        <form class="join" data-source="iphone" novalidate hidden>
+          <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit">Join the waitlist</button>
+        </form>
+        <p class="done" role="status">You're on the list. We'll email you when the iPhone app is out.</p>
+        <p class="err" role="alert" hidden>That didn't go through. Try again in a moment.</p>
+        <p class="note" hidden>We'll email you once, when the iPhone app is out. <a href="privacy.html#waitlist">Privacy</a></p>
+      </div>
+    </div>
+    <div class="frame reveal">
+      <div class="pic" role="img" aria-label="Jan van Eyck, The Arnolfini Portrait, 1434"><div class="shade" data-holes="50.3,30.4"></div>
+        <div class="lens" data-img="img/works/arnolfini-portrait.jpg" data-a="0.731" data-x="0.503" data-y="0.304" data-z="3.2" style="left:50.3%;top:30.4%;width:36%;aspect-ratio:1"></div>
+        <div class="badge" style="left:calc(50.3% + 11%);top:calc(30.4% + 7%)">1</div>
+      </div>
+      <div class="tag"><b>Fingerprint · The mirror</b>The mirror shows what we can't see: 2 men walking in.</div>
     </div>
   </div>
 
-  <div class="txt">
-    <h1>Learn art through famous paintings and their <span class="hl">infamous secrets</span>.</h1>
-    <p class="sub">Art history for total beginners. Tap a painting, find its secrets, and finally get what everyone sees in it.</p>
-    <div class="signup">
-      <a class="play" href="https://play.google.com/store/apps/details?id=com.sheyenne.artstudy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3.5v17a.6.6 0 0 0 .9.5l14.4-8.5a.6.6 0 0 0 0-1L5.9 3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>Get it on Google Play</a>
-      <p class="ios"><a href="#" class="ios-open">On iPhone? Get one email when it's out.</a></p>
-      <form class="join" data-source="iphone" novalidate hidden>
-        <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit">Join the iPhone waitlist</button>
-      </form>
-      <p class="done" role="status">You're on the list. We'll email you when the iPhone app is out.</p>
-      <p class="err" role="alert" hidden>That didn't go through. Try again in a moment.</p>
-      <p class="note" hidden>We'll email you once, when the iPhone app is out. <a href="privacy.html#waitlist">Privacy</a></p>
+  <section class="look">
+    <div class="kick rise">Why they all look alike</div>
+    <h2 class="rise">A French ambassador<br>and his friend, <em>1533</em>.</h2>
+    <p class="s1 rise">Painted by Hans Holbein in England. At a glance: 2 rich men posing.</p>
+    <div class="row">
+      <div class="frame reveal">
+        <div class="pic" role="img" aria-label="Hans Holbein the Younger, The Ambassadors, 1533"><div class="shade" data-holes="45,80,67,59"></div>
+          <div class="who" style="left:3%">Jean de Dinteville<small>French ambassador</small></div>
+          <div class="who" style="right:3%;text-align:right">Georges de Selve<small>Bishop</small></div>
+          <div class="lens skull" style="left:45%;top:80%;width:29%;aspect-ratio:1"><canvas width="320" height="320"></canvas></div>
+          <div class="lens" data-img="img/works/the-ambassadors.jpg" data-a="1.014" data-x="0.66" data-y="0.6" data-z="1.9" style="left:67%;top:59%;width:23%;aspect-ratio:1"></div>
+          <div class="badge" style="left:calc(45% + 8%);top:calc(80% + 7%)">1</div>
+          <div class="badge" style="left:calc(67% + 6.5%);top:calc(59% + 5.5%)">2</div>
+        </div>
+      </div>
+      <div class="rise">
+        <div class="lbl">On the painting</div>
+        <div class="it"><div class="num">1</div><div><h3>Look at the floor: a skull.</h3><p>Holbein hid death right between the 2 men.</p></div></div>
+        <div class="it"><div class="num">2</div><div><h3>Look at the lute: a string is broken.</h3><p>A sign that something is out of tune.</p></div></div>
+      </div>
     </div>
-  </div>
+    <div class="ctx rise">
+      <div class="yr"><small>Meanwhile, in England</small>1533</div>
+      <div class="ct">
+        <div class="lbl">The context</div>
+        <p>That same year, King Henry VIII <b>broke with the Pope</b> and married Anne Boleyn.</p>
+        <div class="lbl two">The point of the painting</div>
+        <p>The objects around them are <b>a message about those troubled times</b>.</p>
+        <p class="sm">The <a href="https://www.nationalgallery.org.uk/paintings/hans-holbein-the-younger-the-ambassadors" target="_blank" rel="noopener">National Gallery</a> calls them a visual essay on the religious and political turmoil of that time.</p>
+      </div>
+    </div>
+    <p class="after rise">At a glance: 2 rich men. With the details: <b>the story of a troubled year.</b></p>
+  </section>
 
-  <div class="steps">
-    <div class="step"><div class="num">1</div><div><b>Find the secrets</b><span>Each painting hides up to 4 details. Tap them one by one.</span></div></div>
-    <div class="step"><div class="num">2</div><div><b>Meet the painters</b><span>Who they were, where they lived, and what they painted.</span></div></div>
-    <div class="step"><div class="num">3</div><div><b>Test yourself</b><span>Quick questions to make it stick.</span></div></div>
+  <section class="fp">
+    <div class="kick c rise">The method</div>
+    <h2 class="rise">Every painting has<br><em>fingerprints</em>.</h2>
+    <p class="s2 rise">Tiny details no other painting has. Once you see them, you never look at it the same way again.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="zc"><div class="lens" data-img="img/works/girl-with-a-pearl-earring.jpg" data-a="0.844" data-x="0.637" data-y="0.528" data-z="5"></div><div class="badge">1</div></div>
+        <div class="w">Girl with a Pearl Earring · Vermeer</div><h3>Vermeer painted this pearl with <span class="hl">only 2 strokes</span>. There is no hook.</h3></div>
+      <div class="card reveal"><div class="zc"><div class="lens" data-img="img/works/the-ambassadors.jpg" data-a="1.014" data-x="0.67" data-y="0.59" data-z="5"></div><div class="badge">3</div></div>
+        <div class="w">The Ambassadors · Holbein</div><h3>In 1533, even the lute <span class="hl">has a broken string</span>.</h3></div>
+      <div class="card reveal"><div class="zc"><div class="lens" data-img="img/works/great-wave.jpg" data-a="1.487" data-x="0.64" data-y="0.68" data-z="4"></div><div class="badge">3</div></div>
+        <div class="w">The Great Wave · Hokusai</div><h3>That tiny triangle is Mount Fuji, <span class="hl">a sacred volcano</span>.</h3></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="kick c rise">How it works</div>
+    <h2 class="rise">One painting a day.<br>Its <em>secrets</em>, right on the canvas.</h2>
+    <div class="steps">
+      <div class="step rise"><div class="t"><div class="n">01<b>EVERY DAY</b></div><h3>A new painting of the day.</h3><p>It's waiting on your home screen, with the widget.</p></div><div class="shot" style="background-image:url(img/how/112-1-courbet.jpg)"></div></div>
+      <div class="step rise"><div class="t"><div class="n">02<b>TAP A NUMBER</b></div><h3>The story opens on the spot.</h3><p>Every secret is pinned where it happens, and sourced from museums.</p></div><div class="shot" style="background-image:url(img/how/112-2-crane.jpg)"></div></div>
+      <div class="step rise"><div class="t"><div class="n">03<b>IN A MUSEUM</b></div><h3>Scan the real painting.</h3><p>Point your phone at it and its secrets appear on your screen.</p></div><div class="shot" style="background-image:url(img/how/112-4-scanner.jpg)"></div></div>
+    </div>
+    <div class="facts rise">
+      <div><b>494</b>paintings</div>
+      <div><b>1,850+</b>secrets</div>
+      <div><b>21</b>movements</div>
+      <div><b>0</b>ads</div>
+    </div>
+  </section>
+
+  <div class="final rise">
+    <div>
+      <h2>Stop glancing.<br>Start seeing.</h2>
+      <p>Free to start. No account. No ads.</p>
+      <a class="gp" href="https://play.google.com/store/apps/details?id=com.sheyenne.artstudy" target="_blank" rel="noopener"><svg viewBox="0 0 30 32" aria-hidden="true"><path fill="#00d3ff" d="M1 1l15 15L1 31c-.6-.3-1-1-1-1.8V2.8C0 2 .4 1.3 1 1z"/><path fill="#00f076" d="M21 11L16 16 1 1c.3-.2.8-.2 1.3 0z"/><path fill="#ff3a44" d="M21 21L2.3 31c-.5.3-1 .2-1.3 0l15-15z"/><path fill="#ffd400" d="M27.6 14.4c1.2.7 1.2 2.5 0 3.2L21 21l-5-5 5-5z"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></a>
+    </div>
+    <div class="cb" role="img" aria-label="Gustave Courbet, The Desperate Man"></div>
   </div>
 </div>
 
@@ -249,100 +364,35 @@
   <div class="in"><span>© 2026 Oh My Art!</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@ohmyart.app">hello@ohmyart.app</a></span></div>
 </footer>
 
-<script src="js/secrets.js"></script>
 <script>
-  // "Spin a painting": arrows, dots or a swipe change the painting; each yellow circle opens its secret below.
-  (() => {
-    const W = window.SECRETS || [], deck = document.getElementById('deck');
-    const dots = document.querySelector('.dots'), cartel = document.querySelector('.cartel'), box = document.querySelector('.secret');
-    const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
-    const cards = W.map((w, i) => { const c = document.createElement('div'); c.className = 'frame';
-      c.innerHTML = '<div class="stage"><div class="pic" role="img"></div></div><div class="veil"></div>';
-      const p = c.querySelector('.pic'); p.style.backgroundImage = 'url(' + w.image + ')'; p.setAttribute('aria-label', w.artist + ', ' + w.title + ', ' + w.year);
-      deck.appendChild(c); return c; });
-    let stage = cards[0] && cards[0].firstChild;
-    W.forEach((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.title); b.onclick = () => show(i); dots.appendChild(b); });
-    let cur = -1;
-    const shade = document.createElement('div'); shade.className = 'shade';
-    const zoom = document.createElement('div'); zoom.className = 'zoom'; zoom.innerHTML = '<div class="in"></div><b></b>';
-    let at = null; // [work, secret] of the open loupe
-    const place = () => {
-      if (!at) return; const [w, j] = at, d = w.details[j];
-      const W2 = stage.clientWidth, H2 = stage.clientHeight, D = Math.min(190, H2 - 12, W2 * .52), R = D / 2, Z = 2.1;
-      const px = d.x * W2, py = d.y * H2, cx = Math.min(W2 - R - 8, Math.max(R + 8, px)), cy = Math.min(H2 - R - 6, Math.max(R + 6, py));
-      const zw = W2 * Z, zh = H2 * Z, cl = (v, lo) => Math.min(0, Math.max(lo, v));
-      const hole = 'radial-gradient(circle ' + (R + 1) + 'px at ' + cx + 'px ' + cy + 'px, transparent 99%, #000 100%)';
-      shade.style.webkitMaskImage = shade.style.maskImage = hole;
-      Object.assign(zoom.style, { left: cx - R + 'px', top: cy - R + 'px', width: D + 'px', height: D + 'px' });
-      const inn = zoom.firstChild; inn.style.backgroundImage = 'url(' + w.image + ')'; inn.style.backgroundSize = zw + 'px ' + zh + 'px';
-      inn.style.backgroundPosition = cl(R - d.x * zw, D - zw) + 'px ' + cl(R - d.y * zh, D - zh) + 'px';
-      const b = zoom.lastChild; b.textContent = j + 1; b.style.left = R + R * .707 - 13 + 'px'; b.style.top = R + R * .707 - 13 + 'px';
-    };
-    deck.addEventListener('transitionend', place);
-    const open = (w, j) => {
-      stage.querySelectorAll('.spot').forEach((s, k) => s.classList.toggle('on', k === j));
-      requestAnimationFrame(() => { const r = box.getBoundingClientRect(); if (r.top > innerHeight - 170) scrollBy({ top: r.top - innerHeight + (innerWidth >= 900 ? 190 : Math.min(r.height + 24, innerHeight * .45)), behavior: 'smooth' }); });
-      at = [w, j]; stage.appendChild(shade); stage.appendChild(zoom); shade.classList.remove('on'); void shade.offsetWidth; shade.classList.add('on'); place(); zoom.classList.remove('pop'); void zoom.offsetWidth; zoom.classList.add('pop');
-      const d = w.details[j]; box.classList.add('open');
-      box.querySelector('h2').innerHTML = md(d.title); box.querySelector('.body').textContent = d.body; box.querySelector('.src').href = d.source;
-    };
-    const paint = i => {
-      const w = W[i];
-      deck.querySelectorAll('.spot').forEach(s => s.remove()); stage = cards[i].firstChild; at = null; zoom.classList.remove('pop'); zoom.remove(); shade.classList.remove('on'); shade.remove();
-      w.details.forEach((d, j) => { const s = document.createElement('button'); s.type = 'button'; s.className = 'spot'; s.textContent = j + 1;
-        s.style.left = d.x * 100 + '%'; s.style.top = d.y * 100 + '%'; s.setAttribute('aria-label', 'Secret ' + (j + 1)); s.onclick = () => open(w, j); stage.appendChild(s); });
-      [...dots.children].forEach((b, k) => b.classList.toggle('on', k === i));
-      cartel.querySelector('b').textContent = w.title; cartel.querySelector('.who').textContent = w.artist + ', ' + w.year;
-      const a = cartel.querySelector('a'); a.href = w.museumUrl; a.textContent = w.museum.replace(/ \(.*\)$/, '') + ', ' + w.city;
-      box.classList.remove('open');
-    };
-    const n = W.length; let PEEK = 20; // how far each painting sticks out behind the one in front
-    const depth = i => (i - cur + n) % n;
-    // the size of a painting when it is in front: as big as the column allows, frame included
-    const size = w => { const wide = innerWidth >= 900, maxW = deck.clientWidth - 2 * PEEK - 24, maxH = wide ? Math.max(380, innerHeight - 450) : Math.min(430, innerHeight * .56);
-      const pw = Math.min(maxW, maxH * w.aspect); return { w: pw + 24, h: pw / w.aspect + 24 }; };
-    const put = (c, x, W2, H2, extra) => { c.style.width = W2 + 'px'; c.style.height = H2 + 'px'; c.style.transform = 'translate(' + x + 'px,-50%)' + (extra || ''); };
-    const layout = () => { PEEK = innerWidth >= 900 ? 34 : 22;
-      deck.style.height = Math.max(...W.map(w => size(w).h)) + 'px';
-      const f = size(W[cur]), x0 = (deck.clientWidth - f.w - 2 * PEEK) / 2;
-      cards.forEach((c, i) => { const d = depth(i), k = Math.min(d, 2);
-        if (d < 3) { clearTimeout(c.gone); c.gone = 0; }
-        if (c.gone) return; // still flying off
-        // behind, a painting takes the height of the one in front, a little smaller, so the pile stays tidy whatever the format
-        const h = f.h * (1 - .08 * k);
-        put(c, x0 + k * PEEK, f.w, h); c.style.opacity = d < 3 ? 1 : 0; c.style.zIndex = n - d;
-        c.querySelector('.veil').style.opacity = k * .22; c.classList.toggle('back', d > 0); c.style.pointerEvents = d < 3 ? '' : 'none';
-        c.querySelector('.pic').setAttribute('aria-hidden', d > 0); });
-      return { f, x0 };
-    };
-    // the place on the left where a painting leaves the pile, or comes back from
-    const aside = c => { const s = size(W[cards.indexOf(c)]), x = (deck.clientWidth - s.w - 2 * PEEK) / 2;
-      put(c, x - s.w * (innerWidth >= 900 ? .5 : .8), s.w, s.h, ' rotate(-9deg)'); c.style.opacity = 0; c.style.zIndex = n + 1; };
-    const still = (list, fn) => { list.forEach(c => c.classList.add('still')); fn(); void deck.offsetWidth; list.forEach(c => c.classList.remove('still')); };
-    addEventListener('resize', () => { if (cur >= 0) { still(cards, layout); place(); } });
-    const show = (i, back) => { i = (i + n) % n; if (i === cur) return; const old = cards[cur]; 
-      if (!old) { cur = i; paint(i); return still(cards, layout); }
-      deck.classList.add('ready'); cur = i; paint(i);
-      if (back) { const c = cards[i]; clearTimeout(c.gone); c.gone = 0; still([c], () => aside(c)); layout(); }
-      else { clearTimeout(old.gone); old.gone = setTimeout(() => { old.gone = 0; still([old], layout); }, 520); aside(old); old.querySelector('.veil').style.opacity = 0; old.style.pointerEvents = 'none'; layout(); }
-    };
-    document.querySelector('.pager .prev').onclick = () => show(cur - 1, true);
-    document.querySelector('.pager .next').onclick = () => show(cur + 1);
-    // finger or mouse: the front painting follows, then leaves or settles back; a tap on the pile behind brings the next one
-    let drag = null, moved = false;
-    deck.addEventListener('pointerdown', e => { moved = false; if (e.button) return; drag = cards[cur].contains(e.target) ? { x: e.clientX, id: e.pointerId } : null; });
-    addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (!moved && Math.abs(dx) < 8) return; moved = true;
-      const c = cards[cur], s = size(W[cur]), x = (deck.clientWidth - s.w - 2 * PEEK) / 2; c.classList.add('still');
-      put(c, x + dx, s.w, s.h, ' rotate(' + Math.max(-9, Math.min(9, dx / 22)) + 'deg)'); });
-    const drop = e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; drag = null; if (!moved) return;
-      cards[cur].classList.remove('still'); void deck.offsetWidth;
-      if (e.type === 'pointerup' && Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1), dx > 0); else layout(); };
-    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-    deck.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
-      const c = e.target.closest('.frame'); if (c && c !== cards[cur]) show(cur + 1); }, true);
-    if (W.length) show(0);
-  })();
+  // Loupes: each one shows its detail zoomed in, like the app's LookCloser.
+  const zoomAll = () => document.querySelectorAll('.lens[data-img]').forEach(e => {
+    const d = e.clientWidth, W = d * (+e.dataset.z), H = W / (+e.dataset.a);
+    e.style.backgroundImage = 'url(' + e.dataset.img + ')'; e.style.backgroundSize = W + 'px ' + H + 'px';
+    e.style.backgroundPosition = (d / 2 - W * e.dataset.x) + 'px ' + (d / 2 - H * e.dataset.y) + 'px';
+  });
+  // The shade over a painting keeps a hole under each loupe.
+  const holes = () => document.querySelectorAll('.shade[data-holes]').forEach(s => {
+    const v = s.dataset.holes.split(',').map(Number), pic = s.parentNode, lenses = [...pic.querySelectorAll('.lens')], m = [];
+    for (let i = 0; i < v.length; i += 2) { const r = (lenses[i / 2] ? lenses[i / 2].clientWidth / 2 : 60) + 2;
+      m.push('radial-gradient(circle ' + r + 'px at ' + v[i] + '% ' + v[i + 1] + '%, transparent 98%, #000 100%)'); }
+    s.style.webkitMaskImage = s.style.maskImage = m.join(',');
+    s.style.webkitMaskComposite = 'source-in'; s.style.maskComposite = 'intersect';
+  });
+  // The skull of The Ambassadors, seen from the angle that straightens it (same correction as the app's store picture).
+  const skull = () => { const c = document.querySelector('.lens.skull canvas'); if (!c) return; const im = new Image();
+    im.onload = () => { const g = c.getContext('2d'), S = c.width, cx = .468 * im.width, cy = .865 * im.height, a = Math.atan2(-.17 * im.height, .36 * im.width);
+      g.fillStyle = '#1a1712'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); g.scale(4.2 * S / 780, 4.2 * S / 780); g.scale(.28, 1); g.rotate(-a); g.translate(-cx, -cy); g.drawImage(im, 0, 0); };
+    im.src = 'img/the-ambassadors.jpg'; };
+  const fit = () => { zoomAll(); holes(); };
+  fit(); skull(); addEventListener('resize', fit);
+  // Things appear as you scroll; with ?static everything is shown at once (screenshots).
+  const items = document.querySelectorAll('.rise,.reveal');
+  if (location.search.includes('static') || !('IntersectionObserver' in window)) items.forEach(e => e.classList.add('on'));
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .25, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(e => io.observe(e)); }
+</script>
+<script>
   document.querySelectorAll('.ios-open').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const box = a.closest('.signup');
     box.querySelector('form').hidden = false; box.querySelector('.note').hidden = false; a.parentNode.hidden = true; box.querySelector('input[type=email]').focus(); }));
   // The waitlist writes to its own table in the Supabase project Loop (site/supabase/01-waitlist.sql).
@@ -372,7 +422,7 @@
       err.textContent = 'That didn\'t go through. Try again in a moment.';
       err.hidden = false;
     } finally {
-      button.disabled = false; button.textContent = 'Join the iPhone waitlist';
+      button.disabled = false; button.textContent = 'Join the waitlist';
     }
   }));
 </script>
